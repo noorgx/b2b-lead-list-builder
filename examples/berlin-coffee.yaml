@@ -1,0 +1,14 @@
+# Coffee roasters and cafes suppliers in Berlin, scored for a wholesale coffee-equipment seller.
+name: berlin-coffee
+overpass_areas: [DE-BE]
+osm_tags: ["craft=roaster", "shop=coffee", "office=company"]
+wikidata_countries: []
+crawl: true
+max_pages_per_site: 4
+match_threshold: 0.9
+retention_days: 365
+icp:
+  countries: [DE]
+  industries: [coffee, roast]
+  keywords: [wholesale, cafe, espresso]
+user_agent: "leadlist/1.0 (+https://github.com/noorgx)"
