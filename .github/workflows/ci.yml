@@ -1,0 +1,80 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - run: uv sync --frozen
+      - run: uv run ruff format --check src tests bench scripts
+      - run: uv run ruff check src tests bench scripts
+      - run: uv run mypy src
+      - name: OpenAPI contract is up to date
+        run: uv run python scripts/export_openapi.py && git diff --exit-code openapi.json
+      - name: Browser for the JS-site test
+        run: uv run playwright install --with-deps chromium
+      - name: Tests (unit, integration, Splink on synthetic data)
+        run: uv run pytest --cov=leadlist --cov-report=term-missing:skip-covered
+
+  dedupe-quality:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - run: uv sync --frozen
+      - name: Dedupe F1 on 10,000 synthetic companies must stay >= 0.95
+        run: |
+          out=$(uv run leadlist bench --companies 10000 --seed 5)
+          echo "$out"
+          python3 -c "import json,sys; d=json.loads(sys.argv[1]); sys.exit(0 if d['f1'] >= 0.95 else 1)" "$out"
+
+  terraform:
+    runs-on: ubuntu-latest
+    needs: check
+    defaults: { run: { working-directory: deploy/terraform } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  security:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Dependency audit
+        run: uvx pip-audit --strict -r <(uv export --frozen --no-dev --no-hashes --no-emit-project --format requirements-txt)
+      - name: Build image
+        run: docker build -t leadlist:ci .
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: leadlist:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+      - name: Trivy config scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          exit-code: '1'
