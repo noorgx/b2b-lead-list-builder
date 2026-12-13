@@ -1,0 +1,71 @@
+# B2B Lead List Builder
+
+Company and contact lists from public, licensed sources: collect, crawl company sites, remove duplicates, validate emails, score against an ideal customer profile, export to Excel.
+
+Showcase project. Tests and benchmarks use synthetic data and fake websites.
+
+![Containers](docs/diagrams/02-containers.png)
+
+## What it does
+| Step | How |
+|---|---|
+| Collect | OpenStreetMap (Overpass, ODbL), Wikidata (SPARQL, CC0), the client's own CSV |
+| Clean | Legal forms stripped, registrable domain, E.164 phones, postcodes, city names |
+| Crawl | Home + contact, imprint, team pages; robots.txt, 1 req/s per host, retries, page cache, Playwright for JS-only sites |
+| Dedupe | Splink (probabilistic record linkage) on DuckDB; rules for small lists |
+| Merge | One golden record per company, source kept for every field |
+| Validate | Email syntax, MX record, disposable and free-mail lists, role vs personal, opt-out list |
+| Score | 0 to 100 from ICP rules (country, industry, keywords, size, email, phone, website), with reasons |
+| Export | Excel (Leads, Emails, Sources and licenses, Data dictionary, GDPR notes, Run) and CSV |
+
+## Numbers
+| Check | Result |
+|---|---|
+| Tests | 64 passing: unit, crawler against fake sites, sources, end-to-end run, API, real Chromium |
+| Dedupe, 1,856 records | precision 1.000, recall 0.965, F1 0.982 |
+| Dedupe, 18,817 records | precision 0.999, recall 0.959, F1 0.979, 2.1 s |
+| Dedupe, 93,953 records | precision 0.996, recall 0.953, F1 0.974, 5.0 s |
+| Same 93,953 with plain rules | precision 0.096: why Splink ([ADR 2](docs/adr/0002-splink-for-matching.md)) |
+| Crawl, 300 fake sites, 4 pages each | 455 sites/min at 0.25 s per-host delay, 8 sites at a time |
+| Hosting | one Hetzner cx22 VM, about 5 EUR a month |
+
+Benchmarks: `uv run python bench/bench.py` on a laptop (Windows, Python 3.13). Results in [bench/results.json](bench/results.json). CI fails if dedupe F1 on 10,000 synthetic companies drops below 0.95.
+
+## Design
+- Pure core (normalize, emails, extract, merge, scoring) with I/O at the edges (sources, crawler, browser, stores). One composition point: `pipeline.Deps`.
+- Idempotent runs: run id = hash of the config; raw records upsert on `source:source_id`; finished sites are not crawled again.
+- Durable crawl queue with retries and dead letters (`leadlist dead-letters --requeue`).
+- Contract: [openapi.json](openapi.json), generated from the routes, checked in CI. Errors as RFC 9457 problem JSON.
+- API key auth (constant-time compare), Prometheus metrics, health check.
+- Ethics: no CAPTCHA or bot-protection bypass, no logins, no SMTP probing ([ADR 4](docs/adr/0004-email-checks-without-smtp.md)).
+- GDPR: provenance, suppression list, retention date per row, personal emails labelled ([ADR 5](docs/adr/0005-gdpr-by-design.md)).
+
+Diagrams (C4 context and containers, deployment, data flow, crawl sequence with failure paths, use cases, modules, ERD, state machines): [docs/diagrams](docs/diagrams).
+
+## Run it
+```bash
+uv sync && uv run playwright install chromium
+uv run leadlist run examples/clean-my-list.yaml --no-crawl   # data/<run_id>/leads.xlsx
+uv run leadlist run examples/berlin-coffee.yaml              # OSM + crawl, polite: takes a while
+uv run leadlist suppress jane@example.com                     # opt-out
+uv run leadlist bench --companies 10000                       # dedupe accuracy
+```
+
+API and worker:
+```bash
+cp .env.example .env && docker compose up -d
+curl -X POST localhost:8000/v1/runs -H "X-API-Key: $KEY" -H "Content-Type: application/json" \
+  -d '{"name":"berlin","overpass_areas":["DE-BE"],"icp":{"countries":["DE"]}}'
+```
+
+Tests: `uv run pytest`. Deploy: [docs/runbook.md](docs/runbook.md).
+
+## Repo map
+| Path | What |
+|---|---|
+| `src/leadlist/` | pipeline, sources, crawler, dedupe, merge, scoring, export, API, CLI, worker |
+| `tests/` | unit and integration tests, fake sites (`tests/fakes.py`) |
+| `bench/` | benchmark script and results |
+| `examples/` | run configs and a sample CSV |
+| `deploy/` | Terraform (Hetzner), Prometheus |
+| `docs/adr/` | decisions with sources |
