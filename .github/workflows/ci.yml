@@ -61,7 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - name: Dependency audit
-        run: uvx pip-audit --strict -r <(uv export --frozen --no-dev --no-hashes --format requirements-txt)
+        run: uvx pip-audit --strict -r <(uv export --frozen --no-dev --no-hashes --no-emit-project --format requirements-txt)
       - name: Build image
         run: docker build -t leadlist:ci .
       - name: Trivy image scan
