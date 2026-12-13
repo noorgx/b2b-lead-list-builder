@@ -1,0 +1,73 @@
+{
+  "machine": "Windows AMD64, Python 3.13.1",
+  "crawl": {
+    "sites": 300,
+    "seconds": 39.6,
+    "sites_per_min": 455,
+    "pages": 1200,
+    "host_delay_s": 0.25,
+    "concurrency": 8
+  },
+  "dedupe": [
+    {
+      "companies": 1000,
+      "records": 1856,
+      "splink": {
+        "precision": 1.0,
+        "recall": 0.9654,
+        "f1": 0.9824,
+        "true_pairs": 1243,
+        "predicted_pairs": 1200,
+        "seconds": 1.3
+      },
+      "rules": {
+        "precision": 0.9253,
+        "recall": 0.9662,
+        "f1": 0.9453,
+        "true_pairs": 1243,
+        "predicted_pairs": 1298,
+        "seconds": 0.0
+      }
+    },
+    {
+      "companies": 10000,
+      "records": 18817,
+      "splink": {
+        "precision": 0.9992,
+        "recall": 0.9589,
+        "f1": 0.9786,
+        "true_pairs": 12893,
+        "predicted_pairs": 12373,
+        "seconds": 2.1
+      },
+      "rules": {
+        "precision": 0.5069,
+        "recall": 0.9574,
+        "f1": 0.6629,
+        "true_pairs": 12893,
+        "predicted_pairs": 24350,
+        "seconds": 0.1
+      }
+    },
+    {
+      "companies": 50000,
+      "records": 93953,
+      "splink": {
+        "precision": 0.9956,
+        "recall": 0.9527,
+        "f1": 0.9737,
+        "true_pairs": 64572,
+        "predicted_pairs": 61785,
+        "seconds": 5.0
+      },
+      "rules": {
+        "precision": 0.0962,
+        "recall": 0.9609,
+        "f1": 0.1748,
+        "true_pairs": 64572,
+        "predicted_pairs": 645223,
+        "seconds": 2.1
+      }
+    }
+  ]
+}
