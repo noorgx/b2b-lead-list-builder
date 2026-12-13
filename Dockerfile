@@ -7,9 +7,12 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
-RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+# Security patches for the base image, and no pip/setuptools at runtime (uv installs everything; pip vendors
+# its own urllib3 and msgpack, which scanners flag).
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libatomic1 \
  && uv sync --frozen --no-dev \
  && uv run playwright install --with-deps chromium \
+ && python -m pip uninstall -y pip setuptools \
  && rm -rf /root/.cache /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 app && mkdir -p /data && chown app /data
 USER app
