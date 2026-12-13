@@ -1,0 +1,5 @@
+admin_ssh_public_key = "ssh-ed25519 AAAA..."
+admin_cidr           = "203.0.113.10/32"
+api_allowed_cidrs    = ["203.0.113.0/24"]
+api_domain           = "leads.example.com"
+# hcloud_token: export TF_VAR_hcloud_token, never write it here
