@@ -1,0 +1,13 @@
+# Short list of common throwaway mail domains. Extend from a maintained list in production.
+10minutemail.com
+guerrillamail.com
+mailinator.com
+tempmail.com
+temp-mail.org
+yopmail.com
+trashmail.com
+getnada.com
+sharklasers.com
+dispostable.com
+maildrop.cc
+throwawaymail.com

@@ -1,0 +1,18 @@
+# Consumer mail providers: an address here is not a company domain.
+gmail.com
+googlemail.com
+outlook.com
+hotmail.com
+live.com
+yahoo.com
+icloud.com
+me.com
+aol.com
+gmx.de
+gmx.net
+web.de
+t-online.de
+proton.me
+protonmail.com
+mail.com
+yandex.ru
