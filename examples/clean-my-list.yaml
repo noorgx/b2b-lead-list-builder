@@ -1,0 +1,9 @@
+# Clean and enrich a client's own CSV: dedupe, find emails on their websites, validate, score.
+name: clean-client-list
+csv_files: [examples/sample-list.csv]
+crawl: true
+icp:
+  countries: [DE, AT, CH]
+  industries: [logistics, freight]
+  min_employees: 20
+  max_employees: 500
