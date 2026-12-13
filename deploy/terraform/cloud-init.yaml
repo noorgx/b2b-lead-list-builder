@@ -1,0 +1,15 @@
+#cloud-config
+package_update: true
+packages: [ca-certificates, curl, fail2ban, unattended-upgrades]
+write_files:
+  - path: /etc/caddy/Caddyfile
+    content: |
+      ${api_domain} {
+        reverse_proxy 127.0.0.1:8000
+      }
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker
+  - docker run -d --name caddy --restart unless-stopped --network host -v /etc/caddy:/etc/caddy -v caddy_data:/data caddy:2
+  - mkdir -p /opt/leadlist
+  - sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config && systemctl restart ssh
