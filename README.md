@@ -42,6 +42,15 @@ Benchmarks: `uv run python bench/bench.py` on a laptop (Windows, Python 3.13). R
 
 Diagrams (C4 context and containers, deployment, data flow, crawl sequence with failure paths, use cases, modules, ERD, state machines): [docs/diagrams](docs/diagrams).
 
+## Screenshots
+Demo run on synthetic data (`uv run python scripts/demo_run.py`, no network): 204 input rows with duplicate variants and fake company websites, through the real pipeline. 164 leads, 143 sites crawled, 7 dead sites retried then dead-lettered, 429 pages fetched, 133 leads with a validated email. Sheets are rendered from the generated `leads.xlsx`.
+
+| | |
+|---|---|
+| ![Leads](docs/screenshots/01-leads.png) **Leads sheet:** score, best email and status, phones in E.164, merged-record count, source per lead | ![Emails](docs/screenshots/02-emails.png) **Emails sheet:** 399 addresses, role vs personal, on-domain check |
+| ![Dictionary](docs/screenshots/04-dictionary.png) **Data dictionary** shipped inside every export | ![GDPR](docs/screenshots/05-gdpr.png) **GDPR notes:** lawful basis, opt-outs, retention, count of personal emails |
+| ![API](docs/screenshots/07-api.png) **API:** runs, export, suppressions, metrics | |
+
 ## Run it
 ```bash
 uv sync && uv run playwright install chromium
