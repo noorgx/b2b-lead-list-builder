@@ -1,0 +1,5 @@
+01-leads.png: "Leads sheet: score, best email and status, phones in E.164, merged-record count, source per lead"
+02-emails.png: "Emails sheet: 399 addresses, role vs personal, on-domain check"
+04-dictionary.png: "Data dictionary shipped inside every export"
+05-gdpr.png: "GDPR notes: lawful basis, opt-outs, retention, count of personal emails"
+07-api.png: "API: runs, export, suppressions, metrics"
